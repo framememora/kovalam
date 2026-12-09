@@ -284,3 +284,44 @@ textarea { resize: vertical; }
 .lb__thumb:hover { opacity: .9; }
 .lb__thumb[aria-current="true"] { opacity: 1; border-color: var(--wash); }
 html.no-scroll { overflow: hidden; }
+
+/* ---------------------------------------------------------------- auto-play progress on stay galleries */
+.gal__dot { position: relative; overflow: hidden; }
+.gal.is-playing .gal__dot.is-on::after { content: ""; position: absolute; inset: 0; background: var(--laterite); transform-origin: left; animation: galfill var(--gal-delay, 3.5s) linear forwards; }
+@keyframes galfill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---------------------------------------------------------------- selected stay details in the enquiry form */
+.pickinfo { display: grid; gap: 16px; margin: -4px 0 20px; padding: 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--wash); animation: pickin .45s var(--ease); }
+.pickinfo[hidden] { display: none; }
+@keyframes pickin { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (min-width: 560px) { .pickinfo { grid-template-columns: 210px 1fr; align-items: start; } }
+.pickinfo__media { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: var(--sand); }
+.pickinfo__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .9s var(--ease); }
+.pickinfo__media img.is-on { opacity: 1; }
+.pickinfo__cap { position: absolute; left: 8px; right: 8px; bottom: 8px; margin: 0; padding: 4px 10px; border-radius: 99px; background: rgb(22 50 58 / .6); color: #fff; font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pickinfo__all { margin-top: 8px; width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: 99px; background: #fff; color: var(--ink); font: 700 .88rem var(--sans); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.pickinfo__all:hover { border-color: var(--ink); }
+.pickinfo__all:active { transform: scale(.98); }
+.pickinfo__kind { margin: 0 0 2px; font-size: .7rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); }
+.pickinfo__name { margin: 0; font-family: var(--brush); font-weight: 700; font-size: 1.5rem; line-height: 1.15; }
+.pickinfo__line { margin: 0 0 8px; font-family: var(--brush); font-weight: 300; color: var(--laterite); font-size: 1.1rem; }
+.pickinfo__desc { margin: 0 0 8px; font-size: .92rem; color: var(--ink-2); }
+.pickinfo__meta { display: flex; gap: 6px; align-items: flex-start; margin: 0 0 4px; font-size: .86rem; color: var(--ink-2); }
+.pickinfo__meta .ico { margin-top: 3px; flex: none; }
+.pickinfo__meta--rating .ico { color: var(--laterite); }
+.pickinfo .tags { margin: 8px 0 0; }
+.pickinfo .tags li { background: #fff; }
+.pickinfo__help { grid-column: 1 / -1; margin: 0; font-size: .95rem; color: var(--ink-2); }
+
+.credit a { font-weight: 700; color: var(--wash); text-decoration: underline; text-underline-offset: 3px; }
+.credit a:hover { color: #e9a294; }
+
+/* Amenity icons */
+.amen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 8px; margin: 18px 0 24px; padding: 0; list-style: none; }
+.amen li { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.amen__ico { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--sea); color: var(--wash); box-shadow: 0 0 0 3px var(--wash-2); }
+.amen__txt { font-size: .78rem; line-height: 1.25; font-weight: 600; color: var(--ink); text-transform: uppercase; letter-spacing: .03em; }
+@media (min-width: 700px) { .amen { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 18px 10px; } }
+.pickinfo .amen { margin: 14px 0 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pickinfo .amen__ico { width: 46px; height: 46px; box-shadow: 0 0 0 3px #fff; }
+.pickinfo .amen__txt { font-size: .7rem; }

@@ -146,7 +146,93 @@
     $$('.gal__open', gal).forEach(function (b) { b.addEventListener('click', function () { lbOpen(gal, +b.getAttribute('data-i')); }); });
     var all = $('.gal__all', gal); all && all.addEventListener('click', function () { lbOpen(gal, current()); });
     update();
+
+    // Auto-play: runs while the card is on screen. Scrolling the page past it never stops it;
+    // only a real swipe, an arrow tap or keyboard focus pauses it, and it picks up again a few seconds later.
+    // With 'reduce motion' on, photos still change but switch instantly (no sliding).
+    if (slides.length < 2 || !('IntersectionObserver' in window)) return;
+    var DELAY = 3500, RESUME = 6000, timer = null, resumeT = null, visible = false, pausedUntil = 0, autoMove = false;
+    gal.style.setProperty('--gal-delay', DELAY + 'ms');
+    function stop() { clearTimeout(timer); timer = null; gal.classList.remove('is-playing'); }
+    function play() {
+      stop();
+      if (!visible || document.hidden || (lb && !lb.hidden)) return;
+      var wait = pausedUntil - Date.now();
+      if (wait > 0) { clearTimeout(resumeT); resumeT = setTimeout(play, wait); return; }
+      gal.classList.add('is-playing');
+      dots.forEach(function (d) { d.style.animation = 'none'; void d.offsetWidth; d.style.animation = ''; });
+      timer = setTimeout(function () {
+        var i = current();
+        autoMove = true;
+        go(i >= slides.length - 1 ? 0 : i + 1);
+        setTimeout(function () { autoMove = false; play(); }, 800);
+      }, DELAY);
+    }
+    function pauseForUser() { pausedUntil = Date.now() + RESUME; play(); }
+    gal.__play = play; gal.__stop = stop;
+    new IntersectionObserver(function (en) {
+      visible = en[0].isIntersecting;
+      if (visible) setTimeout(play, 300 + (gal.__order || 0) * 500); else stop();
+    }, { threshold: 0.5 }).observe(gal);
+    // a swipe the visitor makes (not our own auto-move) pauses for a moment
+    track.addEventListener('scroll', function () { if (!autoMove) { pausedUntil = Date.now() + RESUME; stop(); clearTimeout(resumeT); resumeT = setTimeout(play, RESUME); } }, { passive: true });
+    prev && prev.addEventListener('click', pauseForUser);
+    next && next.addEventListener('click', pauseForUser);
+    gal.addEventListener('keydown', pauseForUser);
+    document.addEventListener('visibilitychange', function () { document.hidden ? stop() : play(); });
   });
+  // stagger the cards so they don't all change at once; resume after the photo viewer closes
+  $$('.gal').forEach(function (g, i) { g.__order = i % 3; });
+  if (lb) new MutationObserver(function () { $$('.gal').forEach(function (g) { if (g.__play) (lb.hidden ? g.__play() : g.__stop()); }); })
+    .observe(lb, { attributes: true, attributeFilter: ['hidden'] });
+
+  // Enquiry: show the chosen stay's photos and details right under the picker
+  var info = $('#pickinfo');
+  if (info) {
+    var STAYS = JSON.parse(info.getAttribute('data-stays'));
+    var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+    var ICON = {
+      star: '<svg class="ico" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9L12 2.8Z" fill="currentColor"/></svg>',
+      pin: '<svg class="ico" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z" fill="currentColor"/></svg>',
+      clock: '<svg class="ico" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+    };
+    var fadeTimer = null;
+    function renderStay(name) {
+      clearInterval(fadeTimer);
+      var d = STAYS[name];
+      if (!d) {
+        info.innerHTML = '<p class="pickinfo__help">Tell us your dates and what matters most (AC, budget, sea view) and we’ll suggest the right stay.</p>';
+        info.hidden = false; return;
+      }
+      var imgs = d.photos.map(function (p, k) { return '<img src="' + esc(p.src) + '" alt="' + esc(d.name + ': ' + p.cap) + '"' + (k === 0 ? ' class="is-on"' : '') + ' loading="lazy">'; }).join('');
+      info.innerHTML =
+        '<div><div class="pickinfo__media">' + imgs + (d.photos.length ? '<p class="pickinfo__cap">' + esc(d.photos[0].cap) + '</p>' : '') + '</div>' +
+        (d.total ? '<button type="button" class="pickinfo__all">See all ' + d.total + ' photos</button>' : '') + '</div>' +
+        '<div><p class="pickinfo__kind">' + esc(d.n + ' · ' + d.kind) + '</p>' +
+        '<p class="pickinfo__name">' + esc(d.name) + '</p><p class="pickinfo__line">' + esc(d.line) + '</p>' +
+        '<p class="pickinfo__desc">' + esc(d.desc) + '</p>' +
+        (d.rating ? '<p class="pickinfo__meta pickinfo__meta--rating">' + ICON.star + '<span><strong>' + esc(d.rating) + '</strong> on Google (' + esc(d.count) + ' reviews)</span></p>' : '') +
+        (d.times ? '<p class="pickinfo__meta">' + ICON.clock + '<span>' + esc(d.times) + '</span></p>' : '') +
+        '<p class="pickinfo__meta">' + ICON.pin + '<span>' + esc(d.where) + '</span></p>' +
+        d.amen + '</div>';
+      info.hidden = false;
+      // restart the entrance animation
+      info.style.animation = 'none'; info.offsetWidth; info.style.animation = '';
+      var btn = $('.pickinfo__all', info), card = $('#' + d.id + ' .gal');
+      if (btn && card) btn.addEventListener('click', function () { lbOpen(card, 0); });
+      // gentle cross-fade through the photos
+      var list = $$('.pickinfo__media img', info), cap = $('.pickinfo__cap', info), k = 0;
+      if (list.length > 1) fadeTimer = setInterval(function () {
+        if (document.hidden) return;
+        list[k].classList.remove('is-on'); k = (k + 1) % list.length; list[k].classList.add('is-on');
+        if (cap) cap.textContent = d.photos[k].cap;
+      }, 3000);
+    }
+    $$('input[name="stay"]').forEach(function (r) {
+      r.addEventListener('change', function () { if (r.checked) renderStay(r.value); });
+      if (r.checked) renderStay(r.value);
+    });
+  }
 
   // Enquiry → WhatsApp message (no backend)
   var form = $('#enquiry');
