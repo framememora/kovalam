@@ -214,7 +214,7 @@
         (d.rating ? '<p class="pickinfo__meta pickinfo__meta--rating">' + ICON.star + '<span><strong>' + esc(d.rating) + '</strong> on Google (' + esc(d.count) + ' reviews)</span></p>' : '') +
         (d.times ? '<p class="pickinfo__meta">' + ICON.clock + '<span>' + esc(d.times) + '</span></p>' : '') +
         '<p class="pickinfo__meta">' + ICON.pin + '<span>' + esc(d.where) + '</span></p>' +
-        d.amen + '</div>';
+        '</div>';
       info.hidden = false;
       // restart the entrance animation
       info.style.animation = 'none'; info.offsetWidth; info.style.animation = '';

@@ -325,3 +325,10 @@ html.no-scroll { overflow: hidden; }
 .pickinfo .amen { margin: 14px 0 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .pickinfo .amen__ico { width: 46px; height: 46px; box-shadow: 0 0 0 3px #fff; }
 .pickinfo .amen__txt { font-size: .7rem; }
+
+.facil { text-align: center; margin: 0 0 28px; }
+.facil__title { font-size: 1.3rem; margin: 0 0 4px; }
+.facil__note { margin: 0 0 6px; color: var(--ink); opacity: .75; }
+.facil .amen { max-width: 620px; margin: 18px auto 0; }
+
+.facil--after { margin: 40px 0 0; }
