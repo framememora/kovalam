@@ -332,3 +332,5 @@ html.no-scroll { overflow: hidden; }
 .facil .amen { max-width: 620px; margin: 18px auto 0; }
 
 .facil--after { margin: 40px 0 0; }
+
+#facilities .facil--after { margin: 0; }
